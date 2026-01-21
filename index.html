@@ -1,0 +1,1540 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Class Polls</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#0f1730;
+      --card2:#0c1329;
+      --text:#e9eeff;
+      --muted:#aab5e8;
+      --line:#23305d;
+      --accent:#7c5cff;
+      --accent2:#2ee0a7;
+      --warn:#ffcf5c;
+      --danger:#ff4d6d;
+      --ok:#41d19a;
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 12px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(124,92,255,.22), transparent 55%),
+        radial-gradient(900px 600px at 90% 15%, rgba(46,224,167,.18), transparent 55%),
+        radial-gradient(900px 700px at 50% 95%, rgba(255,207,92,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg), #060a16);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px; margin:0 auto; padding:28px 18px 40px;}
+    header{
+      display:flex; gap:14px; align-items:center; justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(124,92,255,1), rgba(46,224,167,1));
+      box-shadow: 0 14px 30px rgba(124,92,255,.20);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:-40% -20%;
+      background: radial-gradient(circle at 30% 35%, rgba(255,255,255,.7), transparent 50%);
+      transform:rotate(25deg);
+      opacity:.25;
+    }
+    .title{
+      display:flex; flex-direction:column; line-height:1.1;
+    }
+    .title h1{
+      font-size:20px; margin:0;
+      letter-spacing:.2px;
+    }
+    .title p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .tabs{
+      display:flex; gap:10px;
+      background: rgba(15,23,48,.55);
+      border:1px solid rgba(35,48,93,.7);
+      padding:6px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 26px rgba(0,0,0,.25);
+    }
+    .tabbtn{
+      border:0;
+      background:transparent;
+      color:var(--muted);
+      padding:10px 14px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:600;
+      letter-spacing:.2px;
+      transition: .15s ease;
+      display:flex; align-items:center; gap:8px;
+      font-size:14px;
+      outline:none;
+    }
+    .tabbtn:hover{color:var(--text)}
+    .tabbtn[aria-selected="true"]{
+      background: linear-gradient(135deg, rgba(124,92,255,.26), rgba(46,224,167,.18));
+      color:var(--text);
+      box-shadow: inset 0 0 0 1px rgba(124,92,255,.25);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      header{flex-direction:column; align-items:stretch}
+      .tabs{width:100%; justify-content:space-between}
+      .grid{grid-template-columns: 1fr}
+    }
+
+    .card{
+      background: rgba(15,23,48,.75);
+      border:1px solid rgba(35,48,93,.75);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    .card .hd{
+      padding:16px 16px 10px;
+      border-bottom:1px solid rgba(35,48,93,.75);
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    }
+    .card .hd h2{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .card .hd .hint{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:6px;
+    }
+    .card .bd{padding:16px;}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(12,19,41,.55);
+      border:1px solid rgba(35,48,93,.65);
+      color:var(--muted);
+      font-size:12px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .pill strong{color:var(--text); font-weight:700}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .spacer{height:10px}
+
+    .category{
+      border:1px solid rgba(35,48,93,.7);
+      border-radius: var(--radius2);
+      background: rgba(12,19,41,.55);
+      padding:14px;
+      margin-bottom:12px;
+      transition:.12s ease;
+    }
+    .category:hover{
+      border-color: rgba(124,92,255,.45);
+      box-shadow: 0 10px 28px rgba(0,0,0,.20);
+    }
+    .cat-title{
+      margin:0 0 10px;
+      font-size:14px;
+      font-weight:800;
+      letter-spacing:.1px;
+    }
+    .controls{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap:10px;
+      align-items:center;
+    }
+    @media (max-width: 560px){
+      .controls{grid-template-columns:1fr}
+    }
+
+    input[type="text"], input[type="password"], textarea, select{
+      width:100%;
+      padding:11px 12px;
+      border-radius: 12px;
+      border:1px solid rgba(35,48,93,.85);
+      background: rgba(11,16,32,.75);
+      color: var(--text);
+      outline:none;
+      transition: .12s ease;
+      font-size:14px;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus{
+      border-color: rgba(124,92,255,.65);
+      box-shadow: 0 0 0 3px rgba(124,92,255,.18);
+    }
+    textarea{min-height:160px; resize:vertical}
+    .btn{
+      border:0;
+      cursor:pointer;
+      padding:11px 14px;
+      border-radius: 12px;
+      font-weight:800;
+      letter-spacing:.2px;
+      background: linear-gradient(135deg, rgba(124,92,255,1), rgba(46,224,167,.95));
+      color:#071027;
+      transition:.12s ease;
+      white-space:nowrap;
+      box-shadow: 0 12px 26px rgba(124,92,255,.18);
+    }
+    .btn:hover{transform: translateY(-1px)}
+    .btn:active{transform: translateY(0)}
+    .btn:disabled{
+      cursor:not-allowed;
+      opacity:.6;
+      transform:none;
+      box-shadow:none;
+    }
+    .btn.ghost{
+      background: transparent;
+      color: var(--text);
+      border:1px solid rgba(35,48,93,.85);
+      box-shadow:none;
+      font-weight:750;
+    }
+    .btn.ghost:hover{
+      border-color: rgba(124,92,255,.55);
+      box-shadow: 0 0 0 3px rgba(124,92,255,.14);
+      transform:none;
+    }
+    .btn.danger{
+      background: linear-gradient(135deg, rgba(255,77,109,1), rgba(255,207,92,.92));
+      color:#1b0b10;
+    }
+    .btn.warn{
+      background: linear-gradient(135deg, rgba(255,207,92,1), rgba(124,92,255,.85));
+      color:#1b1405;
+    }
+
+    .notice{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:12px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(35,48,93,.75);
+      background: rgba(10,15,31,.60);
+      color: var(--muted);
+      font-size:13px;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px; margin-top:4px; flex:0 0 10px;
+      background: rgba(170,181,232,.8);
+      box-shadow: 0 0 0 3px rgba(170,181,232,.12);
+    }
+    .dot.ok{background: rgba(65,209,154,.95); box-shadow:0 0 0 3px rgba(65,209,154,.14)}
+    .dot.warn{background: rgba(255,207,92,.95); box-shadow:0 0 0 3px rgba(255,207,92,.14)}
+    .dot.danger{background: rgba(255,77,109,.95); box-shadow:0 0 0 3px rgba(255,77,109,.14)}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .tight{line-height:1.25}
+
+    .leaderboard{
+      display:flex; flex-direction:column; gap:8px;
+      margin-top:10px;
+    }
+    .entry{
+      display:grid;
+      grid-template-columns: 58px 1fr auto;
+      gap:10px;
+      align-items:center;
+      padding:10px 12px;
+      border-radius: 14px;
+      background: rgba(12,19,41,.55);
+      border:1px solid rgba(35,48,93,.7);
+    }
+    .rank{
+      display:flex; gap:8px; align-items:center; justify-content:flex-start;
+      font-weight:900;
+    }
+    .badge{
+      display:inline-flex; align-items:center; justify-content:center;
+      width:28px; height:28px; border-radius: 12px;
+      background: rgba(124,92,255,.22);
+      border:1px solid rgba(124,92,255,.35);
+      color: var(--text);
+      font-size:13px;
+      font-weight:900;
+    }
+    .badge.top1{
+      background: rgba(255,207,92,.20);
+      border-color: rgba(255,207,92,.45);
+    }
+    .badge.top2{
+      background: rgba(170,181,232,.14);
+      border-color: rgba(170,181,232,.35);
+    }
+    .badge.top3{
+      background: rgba(46,224,167,.14);
+      border-color: rgba(46,224,167,.35);
+    }
+    .name{
+      font-weight:800;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .votes{
+      font-weight:900;
+      color: var(--text);
+      display:flex; align-items:center; gap:8px;
+    }
+    .votes span{
+      color:var(--muted);
+      font-weight:700;
+      font-size:12px;
+    }
+
+    .section{display:none}
+    .section.active{display:block}
+
+    /* Admin-only styles (not used unless #admin renders admin app) */
+    .admin-shell{
+      display:grid;
+      grid-template-columns: 300px 1fr;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .admin-shell{grid-template-columns:1fr}
+    }
+    .side{
+      position:sticky;
+      top:16px;
+    }
+    .sidenav{
+      display:flex; flex-direction:column; gap:8px;
+      padding:12px;
+    }
+    .navbtn{
+      width:100%;
+      text-align:left;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(35,48,93,.75);
+      background: rgba(12,19,41,.55);
+      color: var(--muted);
+      cursor:pointer;
+      font-weight:800;
+      transition:.12s ease;
+    }
+    .navbtn:hover{border-color: rgba(124,92,255,.45); color: var(--text)}
+    .navbtn.active{
+      color: var(--text);
+      border-color: rgba(124,92,255,.6);
+      background: linear-gradient(135deg, rgba(124,92,255,.20), rgba(46,224,167,.10));
+      box-shadow: inset 0 0 0 1px rgba(124,92,255,.15);
+    }
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:10px;
+    }
+    @media (max-width: 720px){
+      .kpi{grid-template-columns:1fr}
+    }
+    .k{
+      padding:12px;
+      border-radius: 16px;
+      background: rgba(12,19,41,.55);
+      border:1px solid rgba(35,48,93,.7);
+    }
+    .k .label{color:var(--muted); font-size:12px; margin:0 0 6px}
+    .k .val{font-size:18px; font-weight:950; margin:0}
+    .split{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      align-items:start;
+    }
+    @media (max-width: 820px){
+      .split{grid-template-columns:1fr}
+    }
+    .hr{
+      height:1px;
+      background: rgba(35,48,93,.75);
+      margin:12px 0;
+    }
+
+    /* Small toggle switch */
+    .toggle{
+      display:flex; align-items:center; gap:10px;
+      user-select:none;
+      font-size:13px;
+      color: var(--muted);
+      font-weight:700;
+    }
+    .switch{
+      width:44px; height:26px;
+      border-radius:999px;
+      border:1px solid rgba(35,48,93,.85);
+      background: rgba(11,16,32,.75);
+      position:relative;
+      cursor:pointer;
+      transition:.12s ease;
+      flex:0 0 44px;
+    }
+    .switch::after{
+      content:"";
+      position:absolute;
+      width:20px; height:20px;
+      top:50%; left:3px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: rgba(170,181,232,.85);
+      transition:.12s ease;
+      box-shadow: 0 8px 18px rgba(0,0,0,.35);
+    }
+    .switch.on{
+      border-color: rgba(46,224,167,.55);
+      background: rgba(46,224,167,.10);
+    }
+    .switch.on::after{
+      left:21px;
+      background: rgba(46,224,167,.95);
+    }
+
+    /* Datlist subtle */
+    datalist option{color:#000}
+    .statusline{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px; flex-wrap:wrap;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(35,48,93,.75);
+      background: rgba(10,15,31,.50);
+      color: var(--muted);
+      font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="studentApp" aria-live="polite">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="title">
+          <h1>Class Polls</h1>
+          <p>Vote once per category. Results update on this device.</p>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Student tabs">
+        <button class="tabbtn" id="tabVote" role="tab" aria-selected="true" aria-controls="voteSection" type="button">
+          Vote
+        </button>
+        <button class="tabbtn" id="tabResults" role="tab" aria-selected="false" aria-controls="resultsSection" type="button">
+          Results
+        </button>
+      </nav>
+    </header>
+
+    <div class="grid">
+      <section class="card section active" id="voteSection" role="tabpanel" aria-labelledby="tabVote">
+        <div class="hd">
+          <div>
+            <h2>Vote</h2>
+            <div class="hint">Pick a name for each category and submit your vote.</div>
+          </div>
+          <div class="row">
+            <span class="pill"><strong id="votedCount">0</strong> / <span id="totalCats">0</span> voted</span>
+          </div>
+        </div>
+        <div class="bd" id="voteList"></div>
+      </section>
+
+      <section class="card section" id="resultsSection" role="tabpanel" aria-labelledby="tabResults">
+        <div class="hd">
+          <div>
+            <h2>Results</h2>
+            <div class="hint">Leaderboard per category (ties share the same rank).</div>
+          </div>
+          <div class="row" id="resultsControlsRow">
+            <label class="toggle" id="resultsToggleWrap">
+              <div class="switch on" id="resultsToggle" role="switch" aria-checked="true" tabindex="0" aria-label="Show results"></div>
+              <span>Show</span>
+            </label>
+          </div>
+        </div>
+        <div class="bd" id="resultsList"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Admin app container: intentionally empty unless #admin AND unlocked -->
+  <div class="wrap" id="adminRoot" style="display:none;"></div>
+
+  <script>
+    (function(){
+      "use strict";
+
+      // ====== CONSTANTS ======
+      const ADMIN_PASSWORD = "change-me-now";
+
+      const CATEGORIES = [
+        "Who’s most likely to say, “I can’t believe the semester is already over”?-",
+        "Who’s most likely to become president of their country ",
+        "Who’s most likely to win an Olympic medal ",
+        "Who’s most likely to get married in Las Vegas",
+        "Who’s most likely to say, “Remember when…”",
+        "Who’s most likely to say “I came for the studies” and mean something else too?",
+        "Who’s most likely to have a story they absolutely cannot tell their parents?",
+        "Who’s most likely to realise in week 12 that attendance for classes mattered?",
+        "Who’s most likely to say “it’ll be fine” and be very wrong?",
+        "Who’s most likely to say “we met through friends” and change the subject?",
+        "Who’s most likely to have that one story everyone knows but no one repeats out loud?",
+        "Who’s most likely to have a Wikipedia page one day?",
+        "Who’s most likely to get marry and divorce 3 times?"
+      ];
+
+      const SEED_STUDENTS = [
+        "Luka","Merja","Emi","Ella","Rene","Aysel","Remco","Jakob","Anouk","Siiri","Louis","Ritschel",
+        "Gyeongchae","Teun","Alexa","Brayden","Iris","Rebecca","Pimpitcha","Brent","Hyewon","Luke","Juan","Jesse",
+        "Francesco","Logan","Simona","Michelle","Elena","Karlo","NONA","Martin","Alberte","ERMIR","Diart","Jetart",
+        "Elia","NÚRIA","Gabija","Ada","Beka","Anna","Max","Andrea","Celia","Leon","Olaf","Carmen","MARIA","Lukáš",
+        "Dalibor","Marek","Koume","Annelie","Elizaveta","Gijs","Mar","Klara","Ana","Oona","Marie","Vanda","Kristian",
+        "Robert","Tobias","Yewon","Hong","Elsa","Melody","Soojin","NASANJARGAL","Zoe","Lauren","SHIORI","Laura","Jorge",
+        "Muratbek","Shayma","Elena","Khan","Marcos","ANIOL","Florian","Pedro","Friis","Miguel","Martina","Polina","Maya",
+        "Pattuma","Anastasiia","Hannah","Maartje","Shira","Taryn","Lily","Chiara","Gaia","Vincent","Raúl","Ernesto","Noah",
+        "Luc-Armand","Eric","Ann-Kathrin","Alex","Katerina","Dac"
+      ];
+
+      const LS_PREFIX = "classpolls.v1.";
+      const LS_KEYS = {
+        students: LS_PREFIX + "students",
+        votes: LS_PREFIX + "votes",
+        locks: LS_PREFIX + "locks",
+        settings: LS_PREFIX + "settings",
+        adminUnlocked: LS_PREFIX + "adminUnlocked"
+      };
+
+      // ====== UTILS ======
+      const $ = (sel, root=document) => root.querySelector(sel);
+      const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+      function safeJSONParse(s, fallback){
+        try { return JSON.parse(s); } catch(e){ return fallback; }
+      }
+
+      function normaliseName(s){
+        return (s || "").trim();
+      }
+
+      function makeCategoryId(title){
+        // stable id based on exact title
+        return "cat_" + btoa(unescape(encodeURIComponent(title))).replace(/=+$/,"").replace(/[+/]/g, m => m === "+" ? "-" : "_");
+      }
+
+      function getNowISO(){ return new Date().toISOString(); }
+
+      function downloadText(filename, text){
+        const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+          a.remove();
+        }, 0);
+      }
+
+      function csvEscape(v){
+        const s = String(v ?? "");
+        if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g,'""')}"`;
+        return s;
+      }
+
+      function computeRanks(entries){
+        // entries: [{name, votes}] already sorted desc votes then name
+        const ranked = [];
+        let prevVotes = null;
+        let prevRank = 0;
+        let i = 0;
+        for (const e of entries){
+          i++;
+          if (prevVotes === null){
+            prevVotes = e.votes;
+            prevRank = 1;
+            ranked.push({...e, rank: 1});
+            continue;
+          }
+          if (e.votes === prevVotes){
+            ranked.push({...e, rank: prevRank});
+          } else {
+            prevVotes = e.votes;
+            prevRank = i;
+            ranked.push({...e, rank: prevRank});
+          }
+        }
+        return ranked;
+      }
+
+      // ====== STORAGE ======
+      function loadStudents(){
+        const stored = localStorage.getItem(LS_KEYS.students);
+        const arr = safeJSONParse(stored, null);
+        if (Array.isArray(arr) && arr.length){
+          const cleaned = arr.map(normaliseName).filter(Boolean);
+          if (cleaned.length) return cleaned;
+        }
+        localStorage.setItem(LS_KEYS.students, JSON.stringify(SEED_STUDENTS));
+        return SEED_STUDENTS.slice();
+      }
+
+      function loadVotes(){
+        const stored = localStorage.getItem(LS_KEYS.votes);
+        const obj = safeJSONParse(stored, null);
+        if (obj && typeof obj === "object") return obj;
+        const init = {};
+        for (const t of CATEGORIES){
+          init[makeCategoryId(t)] = {}; // name -> count
+        }
+        localStorage.setItem(LS_KEYS.votes, JSON.stringify(init));
+        return init;
+      }
+
+      function loadLocks(){
+        const stored = localStorage.getItem(LS_KEYS.locks);
+        const obj = safeJSONParse(stored, null);
+        if (obj && typeof obj === "object") return obj;
+        const init = {};
+        for (const t of CATEGORIES){
+          init[makeCategoryId(t)] = false;
+        }
+        localStorage.setItem(LS_KEYS.locks, JSON.stringify(init));
+        return init;
+      }
+
+      function loadSettings(){
+        const stored = localStorage.getItem(LS_KEYS.settings);
+        const obj = safeJSONParse(stored, null);
+        const base = {
+          showResults: true
+        };
+        if (obj && typeof obj === "object"){
+          return {...base, ...obj};
+        }
+        localStorage.setItem(LS_KEYS.settings, JSON.stringify(base));
+        return base;
+      }
+
+      function saveStudents(arr){
+        localStorage.setItem(LS_KEYS.students, JSON.stringify(arr));
+      }
+      function saveVotes(obj){
+        localStorage.setItem(LS_KEYS.votes, JSON.stringify(obj));
+      }
+      function saveLocks(obj){
+        localStorage.setItem(LS_KEYS.locks, JSON.stringify(obj));
+      }
+      function saveSettings(obj){
+        localStorage.setItem(LS_KEYS.settings, JSON.stringify(obj));
+      }
+
+      function ensureVoteStructure(votes){
+        // Ensure all categories exist
+        let changed = false;
+        for (const t of CATEGORIES){
+          const id = makeCategoryId(t);
+          if (!votes[id] || typeof votes[id] !== "object"){
+            votes[id] = {};
+            changed = true;
+          }
+        }
+        if (changed) saveVotes(votes);
+      }
+      function ensureLockStructure(locks){
+        let changed = false;
+        for (const t of CATEGORIES){
+          const id = makeCategoryId(t);
+          if (typeof locks[id] !== "boolean"){
+            locks[id] = false;
+            changed = true;
+          }
+        }
+        if (changed) saveLocks(locks);
+      }
+
+      // ====== STUDENT MODE UI ======
+      const students = loadStudents();
+      const votes = loadVotes();
+      const locks = loadLocks();
+      const settings = loadSettings();
+      ensureVoteStructure(votes);
+      ensureLockStructure(locks);
+
+      const studentApp = $("#studentApp");
+      const voteList = $("#voteList");
+      const resultsList = $("#resultsList");
+      const totalCats = $("#totalCats");
+      const votedCount = $("#votedCount");
+
+      totalCats.textContent = String(CATEGORIES.length);
+
+      function renderStudentTabs(){
+        const tabVote = $("#tabVote");
+        const tabResults = $("#tabResults");
+        const secVote = $("#voteSection");
+        const secResults = $("#resultsSection");
+
+        function setActive(which){
+          const isVote = which === "vote";
+          tabVote.setAttribute("aria-selected", String(isVote));
+          tabResults.setAttribute("aria-selected", String(!isVote));
+          secVote.classList.toggle("active", isVote);
+          secResults.classList.toggle("active", !isVote);
+          if (!isVote) renderResults();
+        }
+
+        tabVote.addEventListener("click", () => setActive("vote"));
+        tabResults.addEventListener("click", () => setActive("results"));
+      }
+
+      function countLocks(){
+        let c = 0;
+        for (const t of CATEGORIES){
+          if (locks[makeCategoryId(t)]) c++;
+        }
+        return c;
+      }
+
+      function renderProgress(){
+        votedCount.textContent = String(countLocks());
+      }
+
+      function createDatalist(id, names){
+        const dl = document.createElement("datalist");
+        dl.id = id;
+        for (const n of names){
+          const opt = document.createElement("option");
+          opt.value = n;
+          dl.appendChild(opt);
+        }
+        return dl;
+      }
+
+      function renderVoting(){
+        voteList.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        const names = students.slice();
+
+        for (const title of CATEGORIES){
+          const catId = makeCategoryId(title);
+          const locked = !!locks[catId];
+
+          const box = document.createElement("div");
+          box.className = "category";
+          box.dataset.cat = catId;
+
+          const h = document.createElement("p");
+          h.className = "cat-title";
+          h.textContent = title;
+          box.appendChild(h);
+
+          const ctrl = document.createElement("div");
+          ctrl.className = "controls";
+
+          const left = document.createElement("div");
+          const input = document.createElement("input");
+          input.type = "text";
+          input.placeholder = "Type a name…";
+          input.autocomplete = "off";
+          input.spellcheck = false;
+          input.disabled = locked;
+
+          const dlId = "dl_" + catId;
+          input.setAttribute("list", dlId);
+
+          const dl = createDatalist(dlId, names);
+
+          left.appendChild(input);
+          left.appendChild(dl);
+
+          const right = document.createElement("div");
+          right.style.display = "flex";
+          right.style.flexDirection = "column";
+          right.style.gap = "8px";
+
+          const btn = document.createElement("button");
+          btn.className = "btn";
+          btn.type = "button";
+          btn.textContent = locked ? "Vote saved" : "Save vote";
+          btn.disabled = locked;
+
+          const msg = document.createElement("div");
+          msg.className = "small muted tight";
+          msg.textContent = locked ? "Thanks — your vote for this category is saved on this device." : " ";
+
+          btn.addEventListener("click", () => {
+            const choice = normaliseName(input.value);
+            if (!choice){
+              msg.textContent = "Please select a student name.";
+              msg.style.color = "var(--warn)";
+              return;
+            }
+            if (!students.includes(choice)){
+              msg.textContent = "Please pick a name from the class list.";
+              msg.style.color = "var(--warn)";
+              return;
+            }
+            // Save vote
+            const catVotes = votes[catId] || (votes[catId] = {});
+            catVotes[choice] = (catVotes[choice] || 0) + 1;
+            locks[catId] = true;
+            saveVotes(votes);
+            saveLocks(locks);
+
+            // Lock UI
+            input.disabled = true;
+            btn.disabled = true;
+            btn.textContent = "Vote saved";
+            msg.textContent = "Vote saved.";
+            msg.style.color = "var(--ok)";
+            renderProgress();
+            // Optionally refresh results if currently visible
+            if ($("#resultsSection").classList.contains("active")) renderResults();
+          });
+
+          right.appendChild(btn);
+          right.appendChild(msg);
+
+          ctrl.appendChild(left);
+          ctrl.appendChild(right);
+          box.appendChild(ctrl);
+
+          frag.appendChild(box);
+        }
+
+        voteList.appendChild(frag);
+        renderProgress();
+      }
+
+      function renderResultsToggle(){
+        const toggleWrap = $("#resultsToggleWrap");
+        const toggle = $("#resultsToggle");
+        if (!toggleWrap || !toggle) return;
+
+        function setOn(on){
+          settings.showResults = !!on;
+          saveSettings(settings);
+          toggle.classList.toggle("on", settings.showResults);
+          toggle.setAttribute("aria-checked", String(settings.showResults));
+          renderResults();
+        }
+
+        // Default visible (requirement). Students may hide if desired.
+        setOn(settings.showResults !== false);
+
+        toggle.addEventListener("click", () => setOn(!settings.showResults));
+        toggle.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " "){
+            e.preventDefault();
+            setOn(!settings.showResults);
+          }
+        });
+      }
+
+      function getCategoryLeaderboard(catId){
+        const catVotes = votes[catId] || {};
+        const entries = students.map(n => ({name:n, votes: (catVotes[n] || 0)}));
+        entries.sort((a,b) => (b.votes - a.votes) || a.name.localeCompare(b.name, undefined, {sensitivity:"base"}));
+        return computeRanks(entries);
+      }
+
+      function renderResults(){
+        resultsList.innerHTML = "";
+
+        if (!settings.showResults){
+          const n = document.createElement("div");
+          n.className = "notice";
+          n.innerHTML = `<div class="dot"></div><div class="tight">Results are hidden on this device.</div>`;
+          resultsList.appendChild(n);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+
+        for (const title of CATEGORIES){
+          const catId = makeCategoryId(title);
+          const box = document.createElement("div");
+          box.className = "category";
+
+          const top = document.createElement("div");
+          top.className = "row";
+          top.style.justifyContent = "space-between";
+          top.style.alignItems = "flex-start";
+
+          const h = document.createElement("p");
+          h.className = "cat-title";
+          h.style.marginBottom = "6px";
+          h.textContent = title;
+
+          const total = Object.values(votes[catId] || {}).reduce((a,b)=>a+(+b||0), 0);
+          const pill = document.createElement("span");
+          pill.className = "pill";
+          pill.innerHTML = `<strong>${total}</strong> <span>votes</span>`;
+
+          top.appendChild(h);
+          top.appendChild(pill);
+          box.appendChild(top);
+
+          const lb = document.createElement("div");
+          lb.className = "leaderboard";
+
+          const ranked = getCategoryLeaderboard(catId);
+
+          // Show only names with votes > 0 unless nobody has votes
+          const hasAny = ranked.some(r => r.votes > 0);
+          const toShow = hasAny ? ranked.filter(r => r.votes > 0) : ranked.slice(0, 8);
+
+          let shown = 0;
+          for (const e of toShow){
+            shown++;
+            const row = document.createElement("div");
+            row.className = "entry";
+
+            const rank = document.createElement("div");
+            rank.className = "rank";
+            const badge = document.createElement("div");
+            badge.className = "badge";
+            badge.textContent = String(e.rank);
+
+            // Highlight top 3 ranks (not top 3 entries)
+            if (e.rank === 1) badge.classList.add("top1");
+            else if (e.rank === 2) badge.classList.add("top2");
+            else if (e.rank === 3) badge.classList.add("top3");
+
+            const rtxt = document.createElement("div");
+            rtxt.className = "small muted";
+            rtxt.textContent = e.rank === 1 ? "1st" : e.rank === 2 ? "2nd" : e.rank === 3 ? "3rd" : "";
+
+            rank.appendChild(badge);
+            rank.appendChild(rtxt);
+
+            const name = document.createElement("div");
+            name.className = "name";
+            name.textContent = e.name;
+
+            const votesEl = document.createElement("div");
+            votesEl.className = "votes";
+            votesEl.innerHTML = `${e.votes} <span>${e.votes === 1 ? "vote" : "votes"}</span>`;
+
+            row.appendChild(rank);
+            row.appendChild(name);
+            row.appendChild(votesEl);
+            lb.appendChild(row);
+
+            if (hasAny && shown >= 12) break;
+          }
+
+          if (!hasAny){
+            const n = document.createElement("div");
+            n.className = "notice";
+            n.innerHTML = `<div class="dot warn"></div><div class="tight">No votes yet for this category on this device.</div>`;
+            box.appendChild(n);
+          }
+
+          box.appendChild(lb);
+          frag.appendChild(box);
+        }
+
+        resultsList.appendChild(frag);
+      }
+
+      // ====== ADMIN MODE (HIDDEN) ======
+      function isAdminHash(){
+        return String(location.hash || "").toLowerCase() === "#admin";
+      }
+
+      function isAdminUnlocked(){
+        return localStorage.getItem(LS_KEYS.adminUnlocked) === "true";
+      }
+
+      function setAdminUnlocked(val){
+        if (val) localStorage.setItem(LS_KEYS.adminUnlocked, "true");
+        else localStorage.removeItem(LS_KEYS.adminUnlocked);
+      }
+
+      function adminMount(){
+        // Do not render any admin UI unless hash is exactly #admin
+        if (!isAdminHash()) return;
+
+        // Hide student app entirely when #admin (so student never sees admin & admin never sees student)
+        studentApp.style.display = "none";
+
+        const adminRoot = $("#adminRoot");
+        adminRoot.style.display = "block";
+        adminRoot.innerHTML = "";
+
+        // Gate by password (even in #admin)
+        if (!isAdminUnlocked()){
+          const gate = document.createElement("div");
+          gate.className = "card";
+          gate.innerHTML = `
+            <div class="hd">
+              <div>
+                <h2>Admin</h2>
+                <div class="hint">Enter password to unlock.</div>
+              </div>
+              <span class="pill"><strong>Locked</strong></span>
+            </div>
+            <div class="bd">
+              <div class="split">
+                <div>
+                  <label class="small muted" for="adminPass">Password</label>
+                  <div style="height:6px"></div>
+                  <input id="adminPass" type="password" placeholder="Password" autocomplete="current-password" />
+                  <div style="height:10px"></div>
+                  <button class="btn" id="unlockBtn" type="button">Unlock</button>
+                  <div style="height:10px"></div>
+                  <div class="notice" id="gateMsg" style="display:none">
+                    <div class="dot danger"></div>
+                    <div class="tight">Incorrect password.</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="notice">
+                    <div class="dot"></div>
+                    <div class="tight">
+                      This page is only available via <strong>#admin</strong>.
+                      Closing the tab will keep data stored in this browser.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          adminRoot.appendChild(gate);
+
+          const pass = $("#adminPass", adminRoot);
+          const btn = $("#unlockBtn", adminRoot);
+          const msg = $("#gateMsg", adminRoot);
+
+          function attempt(){
+            if ((pass.value || "") === ADMIN_PASSWORD){
+              setAdminUnlocked(true);
+              adminMount();
+            } else {
+              msg.style.display = "flex";
+              setTimeout(() => (msg.style.display = "none"), 1800);
+              pass.focus();
+              pass.select();
+            }
+          }
+          btn.addEventListener("click", attempt);
+          pass.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") attempt();
+          });
+          setTimeout(() => pass.focus(), 0);
+          return;
+        }
+
+        // Build admin UI
+        const shell = document.createElement("div");
+        shell.className = "admin-shell";
+
+        const side = document.createElement("div");
+        side.className = "side card";
+        side.innerHTML = `
+          <div class="hd">
+            <div>
+              <h2>Admin</h2>
+              <div class="hint">Manage students, votes, and exports.</div>
+            </div>
+            <button class="btn ghost" id="lockAdmin" type="button">Lock</button>
+          </div>
+          <div class="bd sidenav">
+            <button class="navbtn active" data-page="overview" type="button">Overview</button>
+            <button class="navbtn" data-page="students" type="button">Student list</button>
+            <button class="navbtn" data-page="reset" type="button">Reset votes</button>
+            <button class="navbtn" data-page="results" type="button">Results</button>
+            <button class="navbtn" data-page="export" type="button">Export CSV</button>
+          </div>
+        `;
+
+        const main = document.createElement("div");
+        main.className = "card";
+        main.innerHTML = `
+          <div class="hd">
+            <div>
+              <h2 id="adminTitle">Overview</h2>
+              <div class="hint" id="adminHint">Quick stats and health checks.</div>
+            </div>
+            <span class="pill" id="adminPill"><strong>Unlocked</strong></span>
+          </div>
+          <div class="bd" id="adminBody"></div>
+        `;
+
+        shell.appendChild(side);
+        shell.appendChild(main);
+        adminRoot.appendChild(shell);
+
+        const navBtns = $$(".navbtn", side);
+        const adminBody = $("#adminBody", main);
+        const adminTitle = $("#adminTitle", main);
+        const adminHint = $("#adminHint", main);
+
+        $("#lockAdmin", side).addEventListener("click", () => {
+          setAdminUnlocked(false);
+          adminMount();
+        });
+
+        function refreshLocalData(){
+          // reload from storage for admin actions
+          const s = loadStudents();
+          const v = loadVotes();
+          const l = loadLocks();
+          const st = loadSettings();
+          ensureVoteStructure(v);
+          ensureLockStructure(l);
+          return {s,v,l,st};
+        }
+
+        function kpis(data){
+          const {s,v,l} = data;
+          let totalVotes = 0;
+          for (const t of CATEGORIES){
+            const id = makeCategoryId(t);
+            totalVotes += Object.values(v[id] || {}).reduce((a,b)=>a+(+b||0), 0);
+          }
+          const votedCats = Object.values(l).filter(Boolean).length;
+          return {students: s.length, totalVotes, votedCats};
+        }
+
+        function setPage(page){
+          navBtns.forEach(b => b.classList.toggle("active", b.dataset.page === page));
+
+          const data = refreshLocalData();
+
+          if (page === "overview"){
+            adminTitle.textContent = "Overview";
+            adminHint.textContent = "Quick stats and health checks.";
+            const {students: sc, totalVotes, votedCats} = kpis(data);
+
+            adminBody.innerHTML = `
+              <div class="kpi">
+                <div class="k"><p class="label">Students</p><p class="val">${sc}</p></div>
+                <div class="k"><p class="label">Total votes (all categories)</p><p class="val">${totalVotes}</p></div>
+                <div class="k"><p class="label">This device: categories voted</p><p class="val">${votedCats} / ${CATEGORIES.length}</p></div>
+              </div>
+              <div class="hr"></div>
+              <div class="notice">
+                <div class="dot ok"></div>
+                <div class="tight">
+                  Storage is browser-only (localStorage). Student duplicate-vote prevention is per device/browser, per category.
+                </div>
+              </div>
+              <div class="spacer"></div>
+              <div class="statusline">
+                <div><strong>Last updated:</strong> <span class="muted">${new Date().toLocaleString()}</span></div>
+                <button class="btn ghost" id="adminRefresh" type="button">Refresh</button>
+              </div>
+            `;
+            $("#adminRefresh", adminBody).addEventListener("click", () => setPage("overview"));
+            return;
+          }
+
+          if (page === "students"){
+            adminTitle.textContent = "Student list";
+            adminHint.textContent = "Upload/replace the student list (one name per line).";
+            const current = data.s.join("\n");
+            adminBody.innerHTML = `
+              <div class="split">
+                <div>
+                  <label class="small muted" for="namesTA">Paste names (one per line)</label>
+                  <div style="height:6px"></div>
+                  <textarea id="namesTA" spellcheck="false"></textarea>
+                  <div style="height:10px"></div>
+                  <div class="row">
+                    <button class="btn" id="saveNames" type="button">Save student list</button>
+                    <button class="btn ghost" id="restoreSeed" type="button">Restore seed list</button>
+                  </div>
+                  <div style="height:10px"></div>
+                  <div class="notice" id="namesMsg" style="display:none">
+                    <div class="dot ok"></div>
+                    <div class="tight">Saved.</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="notice">
+                    <div class="dot warn"></div>
+                    <div class="tight">
+                      Updating the student list does not automatically delete existing vote counts.
+                      Votes for removed names will remain stored but won’t show in leaderboards if the name is no longer in the list.
+                    </div>
+                  </div>
+                  <div class="spacer"></div>
+                  <div class="pill"><strong>${data.s.length}</strong> <span>current students</span></div>
+                </div>
+              </div>
+            `;
+            const ta = $("#namesTA", adminBody);
+            ta.value = current;
+
+            const msg = $("#namesMsg", adminBody);
+            function flash(ok=true, text="Saved."){
+              msg.style.display = "flex";
+              msg.querySelector(".tight").textContent = text;
+              const dot = msg.querySelector(".dot");
+              dot.classList.toggle("ok", ok);
+              dot.classList.toggle("danger", !ok);
+              setTimeout(() => (msg.style.display = "none"), 2000);
+            }
+
+            $("#saveNames", adminBody).addEventListener("click", () => {
+              const lines = ta.value.split(/\r?\n/).map(normaliseName).filter(Boolean);
+              const unique = [];
+              const seen = new Set();
+              for (const n of lines){
+                if (!seen.has(n)){
+                  seen.add(n);
+                  unique.push(n);
+                }
+              }
+              if (!unique.length){
+                flash(false, "Please provide at least one name.");
+                return;
+              }
+              saveStudents(unique);
+              flash(true, "Student list saved.");
+            });
+
+            $("#restoreSeed", adminBody).addEventListener("click", () => {
+              saveStudents(SEED_STUDENTS.slice());
+              ta.value = SEED_STUDENTS.join("\n");
+              flash(true, "Seed list restored.");
+            });
+
+            return;
+          }
+
+          if (page === "reset"){
+            adminTitle.textContent = "Reset votes";
+            adminHint.textContent = "Reset votes per category or reset everything.";
+            adminBody.innerHTML = `
+              <div class="notice">
+                <div class="dot warn"></div>
+                <div class="tight">
+                  Resetting votes is permanent on this device. It will also remove per-category vote locks (so students can vote again on this device).
+                </div>
+              </div>
+              <div class="spacer"></div>
+              <div class="split">
+                <div>
+                  <label class="small muted" for="catSel">Reset a single category</label>
+                  <div style="height:6px"></div>
+                  <select id="catSel"></select>
+                  <div style="height:10px"></div>
+                  <button class="btn warn" id="resetOne" type="button">Reset selected category</button>
+                </div>
+                <div>
+                  <label class="small muted">Reset everything</label>
+                  <div style="height:6px"></div>
+                  <button class="btn danger" id="resetAll" type="button">Reset all votes + all locks</button>
+                </div>
+              </div>
+              <div style="height:12px"></div>
+              <div class="notice" id="resetMsg" style="display:none">
+                <div class="dot ok"></div>
+                <div class="tight">Done.</div>
+              </div>
+            `;
+            const sel = $("#catSel", adminBody);
+            for (const t of CATEGORIES){
+              const opt = document.createElement("option");
+              opt.value = makeCategoryId(t);
+              opt.textContent = t;
+              sel.appendChild(opt);
+            }
+            const msg = $("#resetMsg", adminBody);
+            function flash(text){
+              msg.style.display = "flex";
+              msg.querySelector(".tight").textContent = text;
+              setTimeout(() => (msg.style.display = "none"), 2000);
+            }
+
+            $("#resetOne", adminBody).addEventListener("click", () => {
+              const id = sel.value;
+              const v = loadVotes();
+              const l = loadLocks();
+              v[id] = {};
+              l[id] = false;
+              saveVotes(v);
+              saveLocks(l);
+              flash("Selected category reset.");
+            });
+
+            $("#resetAll", adminBody).addEventListener("click", () => {
+              const v = {};
+              const l = {};
+              for (const t of CATEGORIES){
+                const id = makeCategoryId(t);
+                v[id] = {};
+                l[id] = false;
+              }
+              saveVotes(v);
+              saveLocks(l);
+              flash("All votes and locks reset.");
+            });
+
+            return;
+          }
+
+          if (page === "results"){
+            adminTitle.textContent = "Results";
+            adminHint.textContent = "Leaderboards per category.";
+            const {s,v} = data;
+
+            const container = document.createElement("div");
+            container.className = "tight";
+            for (const title of CATEGORIES){
+              const id = makeCategoryId(title);
+
+              const box = document.createElement("div");
+              box.className = "category";
+
+              const top = document.createElement("div");
+              top.className = "row";
+              top.style.justifyContent = "space-between";
+              top.style.alignItems = "flex-start";
+
+              const h = document.createElement("p");
+              h.className = "cat-title";
+              h.style.marginBottom = "6px";
+              h.textContent = title;
+
+              const total = Object.values(v[id] || {}).reduce((a,b)=>a+(+b||0), 0);
+              const pill = document.createElement("span");
+              pill.className = "pill";
+              pill.innerHTML = `<strong>${total}</strong> <span>votes</span>`;
+
+              top.appendChild(h);
+              top.appendChild(pill);
+              box.appendChild(top);
+
+              const lb = document.createElement("div");
+              lb.className = "leaderboard";
+
+              const entries = s.map(n => ({name:n, votes:(v[id]?.[n]||0)}))
+                .sort((a,b)=> (b.votes-a.votes) || a.name.localeCompare(b.name, undefined, {sensitivity:"base"}));
+              const ranked = computeRanks(entries);
+
+              const hasAny = ranked.some(r => r.votes > 0);
+              const toShow = hasAny ? ranked.filter(r => r.votes > 0) : ranked.slice(0, 8);
+
+              let shown = 0;
+              for (const e of toShow){
+                shown++;
+                const row = document.createElement("div");
+                row.className = "entry";
+
+                const rank = document.createElement("div");
+                rank.className = "rank";
+                const badge = document.createElement("div");
+                badge.className = "badge";
+                badge.textContent = String(e.rank);
+                if (e.rank === 1) badge.classList.add("top1");
+                else if (e.rank === 2) badge.classList.add("top2");
+                else if (e.rank === 3) badge.classList.add("top3");
+                rank.appendChild(badge);
+
+                const name = document.createElement("div");
+                name.className = "name";
+                name.textContent = e.name;
+
+                const votesEl = document.createElement("div");
+                votesEl.className = "votes";
+                votesEl.innerHTML = `${e.votes} <span>${e.votes===1?"vote":"votes"}</span>`;
+
+                row.appendChild(rank);
+                row.appendChild(name);
+                row.appendChild(votesEl);
+                lb.appendChild(row);
+
+                if (hasAny && shown >= 14) break;
+              }
+
+              if (!hasAny){
+                const n = document.createElement("div");
+                n.className = "notice";
+                n.innerHTML = `<div class="dot warn"></div><div class="tight">No votes yet for this category on this device.</div>`;
+                box.appendChild(n);
+              }
+
+              box.appendChild(lb);
+              container.appendChild(box);
+            }
+
+            adminBody.innerHTML = "";
+            adminBody.appendChild(container);
+            return;
+          }
+
+          if (page === "export"){
+            adminTitle.textContent = "Export CSV";
+            adminHint.textContent = "Download results as CSV files.";
+            adminBody.innerHTML = `
+              <div class="notice">
+                <div class="dot"></div>
+                <div class="tight">
+                  Exports include current student list and vote totals per category for this device.
+                </div>
+              </div>
+              <div class="spacer"></div>
+              <div class="split">
+                <div class="category">
+                  <p class="cat-title">Export category leaderboards</p>
+                  <div class="small muted tight">One row per (category, student) with vote counts and ranks.</div>
+                  <div style="height:10px"></div>
+                  <button class="btn" id="exportLeaderboard" type="button">Download leaderboards CSV</button>
+                </div>
+                <div class="category">
+                  <p class="cat-title">Export raw vote map</p>
+                  <div class="small muted tight">A compact dump of counts (category title, student name, votes).</div>
+                  <div style="height:10px"></div>
+                  <button class="btn ghost" id="exportRaw" type="button">Download raw CSV</button>
+                </div>
+              </div>
+              <div style="height:10px"></div>
+              <div class="category">
+                <p class="cat-title">Export locks</p>
+                <div class="small muted tight">Per-category "voted" flags for this device/browser.</div>
+                <div style="height:10px"></div>
+                <button class="btn ghost" id="exportLocks" type="button">Download locks CSV</button>
+              </div>
+            `;
+
+            $("#exportLeaderboard", adminBody).addEventListener("click", () => {
+              const {s,v} = refreshLocalData();
+              let csv = [
+                "category_title,category_id,student_name,votes,rank"
+              ];
+              for (const title of CATEGORIES){
+                const id = makeCategoryId(title);
+                const entries = s.map(n => ({name:n, votes:(v[id]?.[n]||0)}))
+                  .sort((a,b)=> (b.votes-a.votes) || a.name.localeCompare(b.name, undefined, {sensitivity:"base"}));
+                const ranked = computeRanks(entries);
+                for (const r of ranked){
+                  csv.push([
+                    csvEscape(title),
+                    csvEscape(id),
+                    csvEscape(r.name),
+                    r.votes,
+                    r.rank
+                  ].join(","));
+                }
+              }
+              downloadText(`class-polls-leaderboards-${getNowISO().slice(0,19).replace(/[:T]/g,"-")}.csv`, csv.join("\n"));
+            });
+
+            $("#exportRaw", adminBody).addEventListener("click", () => {
+              const {s,v} = refreshLocalData();
+              let csv = ["category_title,category_id,student_name,votes"];
+              for (const title of CATEGORIES){
+                const id = makeCategoryId(title);
+                for (const n of s){
+                  const c = (v[id]?.[n]||0);
+                  csv.push([csvEscape(title), csvEscape(id), csvEscape(n), c].join(","));
+                }
+              }
+              downloadText(`class-polls-raw-${getNowISO().slice(0,19).replace(/[:T]/g,"-")}.csv`, csv.join("\n"));
+            });
+
+            $("#exportLocks", adminBody).addEventListener("click", () => {
+              const l = loadLocks();
+              let csv = ["category_title,category_id,voted_on_this_device"];
+              for (const title of CATEGORIES){
+                const id = makeCategoryId(title);
+                csv.push([csvEscape(title), csvEscape(id), l[id] ? "true" : "false"].join(","));
+              }
+              downloadText(`class-polls-locks-${getNowISO().slice(0,19).replace(/[:T]/g,"-")}.csv`, csv.join("\n"));
+            });
+
+            return;
+          }
+        }
+
+        navBtns.forEach(b => b.addEventListener("click", () => setPage(b.dataset.page)));
+        setPage("overview");
+      }
+
+      // React to hash changes: admin remains hidden unless #admin
+      window.addEventListener("hashchange", () => {
+        if (isAdminHash()){
+          adminMount();
+        } else {
+          // Leaving admin: show student app again; never show any admin UI without #admin
+          $("#adminRoot").style.display = "none";
+          $("#adminRoot").innerHTML = "";
+          studentApp.style.display = "block";
+          // Re-render student in case admin changed data
+          try{
+            // reload data
+            const s = loadStudents();
+            const v = loadVotes();
+            const l = loadLocks();
+            const st = loadSettings();
+            // mutate in-place
+            students.length = 0; s.forEach(x => students.push(x));
+            for (const k in votes) delete votes[k];
+            Object.assign(votes, v);
+            for (const k in locks) delete locks[k];
+            Object.assign(locks, l);
+            Object.assign(settings, st);
+            renderVoting();
+            renderResults();
+            renderResultsToggle();
+            renderProgress();
+          }catch(e){}
+        }
+      });
+
+      // ====== INIT ======
+      function initStudent(){
+        renderStudentTabs();
+        renderResultsToggle();
+        renderVoting();
+        renderResults();
+      }
+
+      if (isAdminHash()){
+        adminMount();
+      } else {
+        initStudent();
+      }
+
+    })();
+  </script>
+</body>
+</html>
